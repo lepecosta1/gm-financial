@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "obter_lote_do_dia — resposta",
+  "description": "Contrato da unica ferramenta que devolve boletos ao agente. Campos de controle (hash_lote, total_registros, soma_centavos) existem para que a resposta do modelo possa ser auditada automaticamente antes de chegar ao operador.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dia_operacional", "gerado_em", "hash_lote", "total_registros", "soma_centavos", "itens"],
+  "properties": {
+    "dia_operacional": {
+      "type": "string", "format": "date",
+      "description": "Dia em America/Sao_Paulo. Calculado pelo fluxo, nunca inferido pelo modelo."
+    },
+    "gerado_em": { "type": "string", "format": "date-time" },
+    "hash_lote": {
+      "type": "string", "pattern": "^lote_[0-9a-f]{16}$",
+      "description": "Assinatura do conteudo do lote. O agente e obrigado a eco-lo. Resposta sem o hash correto e resposta dada de memoria."
+    },
+    "total_registros": { "type": "integer", "minimum": 0 },
+    "soma_centavos": {
+      "type": "integer", "minimum": 0,
+      "description": "Soma calculada no banco. O modelo nunca soma."
+    },
+    "itens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id_ledger", "beneficiario", "vencimento", "valor_centavos", "status", "classificacao"],
+        "properties": {
+          "id_ledger": { "type": "string", "pattern": "^blt_[0-9a-f]{32}$" },
+          "beneficiario": { "type": "string" },
+          "beneficiario_doc": { "type": ["string", "null"], "pattern": "^[0-9]{11,14}$" },
+          "vencimento": { "type": ["string", "null"], "format": "date" },
+          "valor_centavos": { "type": "integer", "minimum": 0 },
+          "status": { "enum": ["PENDENTE", "APTO", "BLOQUEADO"] },
+          "classificacao": { "enum": ["ATRASADO", "VENCE_HOJE", "SEM_VENC", "FUTURO"] },
+          "motivo_bloqueio": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
